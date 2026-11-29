@@ -21,7 +21,28 @@ const userSchema = new mongoose.Schema(
         gender: {
             type: String,
             enum: ["male", "female", "other"],
+        },
+        tokens : [
+            {
+                hash : {
+                    type : String,
+                    required : true
+            },
+            expiresAt : {
+                type : Date,
+                required : true
+            },
+            deviceInfo : {
+                type : String,
+                required : true
+            },
+            createdAt : {
+                type : Date,
+                default : Date.now
+            }
         }
+        ]
     }
 );
+userSchema.index({ 'tokens.hash': 1 });
 export default mongoose.model("User", userSchema);

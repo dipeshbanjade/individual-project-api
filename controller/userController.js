@@ -1,6 +1,7 @@
 import User from '../model/user.js';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { hashToken, signToken } from '../utils/token.js';
 class userController {
 
     async  loginUser(req, res){
@@ -27,8 +28,20 @@ class userController {
              message : "Invalid username or password"
           });
        }
+       const payload = {
+            _id : user._id,
+       }
 
-       const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '1d' });
+      //  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '1d' });
+       const token = signToken(payload);
+       const {exp} = jwt.decode(token);
+       user.tokens = user.tokens.filter(t => t.expiresAt > new Date());
+       user.tokens.push({
+          hash : hashToken(token),
+          expiresAt : new Date(exp * 1000),
+          deviceInfo : req.headers['user-agent']
+       });
+       await user.save();
 
        return res.status(200).json({
           success : true,
@@ -95,7 +108,28 @@ class userController {
     }
 
     async updateUserDetails(req, res, userId){
-
+        try {
+            const user = await User.findById(req.userId).select('-password');
+            if (!user) {
+                return res.status(404).json({
+                    success: false,
+                    message: "User not found"
+                });
+            }
+            Object.assign(user, req.body);
+            await user.save();
+            return res.status(200).json({
+                success: true,
+                data: user,
+                message: "User details updated successfully"
+            });
+        } catch (error) {
+            console.error(error);
+            return res.status(500).json({
+                success: false,
+                message: "Internal server error"
+            });
+        }
     }
 
     async getUserList(req, res){
@@ -116,6 +150,18 @@ class userController {
             data : userList,
             message : "User list fetched successfully"
         });
+    }
+
+    async logoutUser(req, res){
+       try {
+         await User.updateOne(
+            { _id: req.userId },
+            { $pull: { tokens: { hash: req.token } } }
+         );
+          res.status(200).json({ success: true, message: "User logged out successfully" });
+       }catch (error) {
+          res.status(500).json({ success: false, message: "Internal server error" });
+       }
     }
 
     
