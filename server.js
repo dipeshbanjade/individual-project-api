@@ -1,7 +1,13 @@
-require('dotenv').config();
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import connectDB from './config/database.js';
+import loginAuthRouter from './api/login-auth.js';
+import reportRouter from './api/report.js';
+import cookieParser from 'cookie-parser';
+
+connectDB();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -10,11 +16,14 @@ app.use(cors({
     credentials: true
 }));
 app.use(helmet());
-
-app.use('/user', require('./api/login-auth.js'));
+app.use(cookieParser());
 app.use(express.json());
+
+
+app.use('/user', loginAuthRouter);
+app.use('/report', reportRouter);
 app.get('/', (req, res) => {
-    res.send('Hello, World!');
+    res.send('Api application is running!');
 });
 
 app.listen(PORT, () => {
