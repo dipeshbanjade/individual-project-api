@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-const colorBlindPlateSchema = new mongoose.Schema(
+const testAttemptSchema = new mongoose.Schema(
     {
         userId : {
             type : mongoose.Schema.Types.ObjectId,
@@ -8,12 +8,12 @@ const colorBlindPlateSchema = new mongoose.Schema(
         },
         testType : {
             type : String,
-            enum : ["color-blind", "acuity"],
+            enum : ["color-blind", "acuity", "blink"],
             required : true
         },
         testDate : {
             type : Date,
-            required : true
+            default : Date.now
         },
         answers : [{
             itemId : {
@@ -29,6 +29,9 @@ const colorBlindPlateSchema = new mongoose.Schema(
                 required : true
             }
         }],
+        result : {
+            type : mongoose.Schema.Types.Mixed
+        },
         createdAt : {
             type : Date,
             default : Date.now
@@ -39,4 +42,4 @@ const colorBlindPlateSchema = new mongoose.Schema(
         }
     }
 );
-export default mongoose.model("TestAttempt", colorBlindPlateSchema);
+export default mongoose.model("TestAttempt", testAttemptSchema);

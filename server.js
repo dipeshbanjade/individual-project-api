@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import connectDB from './config/database.js';
 import loginAuthRouter from './api/login-auth.js';
 import reportRouter from './api/report.js';
+import testRouter from './api/test.js';
 import cookieParser from 'cookie-parser';
 
 connectDB();
@@ -22,6 +23,7 @@ app.use(express.json());
 
 app.use('/user', loginAuthRouter);
 app.use('/report', reportRouter);
+app.use('/test', testRouter);
 app.get('/', (req, res) => {
     res.send('Api application is running!');
 });
